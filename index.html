@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit FLOW Interactive Prototype</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #242424;
+      --muted: #6e7278;
+      --line: #e8e8eb;
+      --santander: #e60000;
+      --ok: #16a05d;
+      --ok-soft: #eaf7f0;
+      --warn: #f0b33c;
+      --warn-soft: #fff7e7;
+      --info: #4c8df6;
+      --info-soft: #eef4ff;
+      --phone-shadow: 0 26px 56px rgba(0,0,0,0.18);
+      --card-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #f5f5f7 0%, #eceef2 100%);
+      color: var(--text);
+    }
+
+    button { font: inherit; }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .prototype-shell {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel,
+    .phone-stage {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid #efeff2;
+      box-shadow: 0 16px 40px rgba(16,24,40,0.06);
+      border-radius: 28px;
+    }
+
+    .panel { padding: 20px; }
+    .phone-stage {
+      min-height: 860px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .panel p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .step-item:hover,
+    .step-item.active {
+      transform: translateY(-1px);
+      border-color: #d8dde4;
+      box-shadow: 0 10px 22px rgba(16,24,40,0.06);
+    }
+
+    .step-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .step-item span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .panel-btn.primary {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    .phone {
+      width: min(390px, 100%);
+      aspect-ratio: 9 / 18.8;
+      background: #121212;
+      border-radius: 42px;
+      padding: 10px;
+      box-shadow: var(--phone-shadow);
+      position: relative;
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34%;
+      height: 24px;
+      border-radius: 0 0 18px 18px;
+      background: #121212;
+      z-index: 3;
+    }
+
+    .screen {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 32px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .statusbar {
+      padding: 12px 18px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--santander);
+    }
+
+    .appbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px 12px;
+      background: var(--santander);
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #ffffff;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .santander-mark {
+      display: inline-block;
+      width: 13px;
+      height: 18px;
+      flex: 0 0 auto;
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAA0CAYAAADrPTp5AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAMvSURBVFhH7ZY9TxRRFIbfO7O7LAsYZcVEpTEKQQorgwXGxvgPLEyUQjSRxPgP1Ki9IVDZkGihRDrjRwGJsZHaxAI1WvkBM3fBhV32c+55LWazgRkhg6zazJNsseecOffZe8/crCJJ/EesYOBfEwvEArFALBALxAKxQMsEjPFQfPkCO/57wRZRfPOGzsGD9AqFYGpbWrYD8v49rMVFlKand7QLLRNAfz8IoHz9Okw+H8xuya4FqisrIImOs2ehsllY9TrW79+PvgvBM9kJYgyX+vtZ1zmKCH/eu0cN0E2lWPn0kSISfCTErgRMpUoNMHflKkWEXq1K98gRaoDLFy/+A4Fy2f/FACtfvlBEuPbooR9TipV374KPhPijGWiIQyWTMPt7oAAUxsYAEXSOjAAnT0KRqL562azdkqDRdogIvXyexceP6Zw/T5Isvn5N17KoAZbn52nEsDQ3RxeKSz0HuDY+zsqHBYqY3x5JZAHx6izMPKUD+FvcvY8iQhFD9/igHxscpKlUKWKo+/qoG7UaoB4dpbeaD0lEEhDjcWXs2qaG/rl/JknWlpboWhZdgMVnz2iMUJ87t1kAoD50mPXS+iaJSAJrDx7QDTYD6HRnSZJGDN0zZ/xYVxe9SoXLp4ZC9RqgPnGCIqbZO5KAHhgINwKoFbj2/Lk/GyvLdDMZaoCrk5N0kslwPUDXtumV1pu9FbcdUR+nqwt2sRgMAwDY1o5szgU6OpC/cAEyMwMmU1D1WrAUAEAAnQsLaB8YAKJexYmhoWCoiaqWUZicgALQdmnEj22xOAAg04HUsaPNr5EEMnfvgIlkMNykdvMWPMeB6skGU5sgAHt0FMq2m7FIAunh02iffgLu2RNMAQAUieLt26i/nQ+mgMbCtG0kLl/G3olxWBuX3Ths2yEirC3+oDs8TDedDr0VLkC3tzc8dJZN3dfH9dlZGhEG76LIAmxIiAhNqcTVqSl+P9zLXGcnc+k0dSpFnUwy19ZGncnQ6e5m7sYNVr99DV0+G4n0FvwOkiAIeAJ4dVAECgCUAhIJKNsGlYJqfLbijwVaRaQh/JvEArFALBALxAKxwH8X+AUn8DU+EWqcvwAAAABJRU5ErkJggg==");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.1;
+    }
+
+    .brand-meta span { font-weight: 600; }
+    .brand-meta small { font-size: 14px; color: rgba(255,255,255,0.88); font-weight: 400; }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      border: 0;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 14px 14px 16px;
+      display: grid;
+      gap: 10px;
+      overflow: auto;
+      background: #fff;
+      scrollbar-width: none;
+    }
+
+    .content::-webkit-scrollbar { display: none; }
+
+    .headline-card,
+    .white-card,
+    .flow-card,
+    .cta-card,
+    .mini-card,
+    .summary-card,
+    .payment-card,
+    .lock-card {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+    }
+
+    .headline-card,
+    .flow-card,
+    .white-card,
+    .cta-card,
+    .summary-card,
+    .payment-card,
+    .lock-card { padding: 14px; }
+
+    .section-kicker {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: none;
+    }
+
+    .headline-card h3,
+    .summary-card h3,
+    .payment-card h3,
+    .lock-card h3 {
+      margin: 6px 0 6px;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .headline-card p,
+    .summary-card p,
+    .payment-card p,
+    .lock-card p,
+    .cta-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .dashboard-grid { display: grid; gap: 10px; }
+
+    .tile {
+      position: relative;
+      min-height: 0;
+      padding: 14px 44px 14px 14px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .tile h4 {
+      margin: 0;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tile p {
+      margin: 4px 0 0;
+      max-width: 100%;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .tile-arrow {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 22px;
+      color: #7a7f87;
+      font-weight: 300;
+    }
+
+    .tile-icon {
+      position: static;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      margin-right: 12px;
+      flex: 0 0 34px;
+      background: #f4f5f6;
+    }
+
+    .tile-icon.mint { color: var(--ok); background: var(--ok-soft); }
+    .tile-icon.yellow { color: var(--warn); background: var(--warn-soft); }
+    .tile-icon.cyan { color: var(--info); background: var(--info-soft); }
+    .tile-copy { min-width: 0; }
+
+    .flow-card {
+      display: grid;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .flow-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flow-top h4 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .flow-value {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--ok);
+    }
+
+    .pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: #b47b0f; }
+
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      background: #edf0f2;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #17a260 0%, #f0b23f 64%, #ff9e8f 100%);
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: -2px;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.4;
+      font-size: 13px;
+      font-weight: 550;
+    }
+
+    .message.ok { background: var(--ok-soft); color: var(--ok); }
+    .message.warn { background: var(--warn-soft); color: #9a6200; }
+
+    .white-card { padding: 12px 14px; }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      font-size: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row:last-child { border-bottom: 0; }
+    .label { color: var(--muted); }
+    .value { font-weight: 700; color: var(--text); text-align: right; }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-card {
+      padding: 12px;
+      min-height: 76px;
+      background: #fff;
+    }
+
+    .mini-card span { display: block; font-size: 11px; color: var(--muted); }
+    .mini-card strong { display: block; font-size: 18px; margin-top: 6px; color: var(--text); }
+
+    .cta-card { display: grid; gap: 10px; background: #fff; }
+    .cta-card h5 { margin: 0; font-size: 14px; line-height: 1.3; color: var(--text); font-weight: 650; }
+
+    .btn,
+    .btn-secondary,
+    .btn-dark,
+    .notif-btn {
+      height: 44px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+      letter-spacing: 0;
+    }
+
+    .btn,
+    .btn-dark { background: #000000; color: #fff; }
+    .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--line); }
+
+    .bottom-nav {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px 12px;
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .nav-item {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-link {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+    }
+
+    .nav-item .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      margin: 0 auto 4px;
+      background: #eef0f2;
+      position: relative;
+    }
+
+    .nav-item:nth-child(1) .dot::before,
+    .nav-item:nth-child(2) .dot::before,
+    .nav-item:nth-child(3) .dot::before,
+    .nav-item:nth-child(4) .dot::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 2px;
+      border: 1.6px solid currentColor;
+    }
+
+    .nav-item.active { color: var(--santander); }
+    .nav-item.active .dot { background: #ffeaea; }
+
+    .warning-screen .content { gap: 8px; }
+    .warning-screen .cta-card { padding: 12px; }
+    .warning-screen .btn-secondary { height: 40px; font-size: 13px; padding: 0 10px; }
+
+    .notification-screen {
+      padding: 0 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .push-screen {
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 22% 16%, rgba(230,0,0,0.52), transparent 30%),
+        radial-gradient(circle at 68% 80%, rgba(130, 220, 255, 0.42), transparent 24%),
+        radial-gradient(circle at 38% 84%, rgba(18, 44, 96, 0.58), transparent 30%),
+        #161b22;
+    }
+
+    .push-screen .dashboard-grid {
+      opacity: .62;
+      filter: blur(1px);
+      pointer-events: none;
+    }
+
+    .push-screen .tile {
+      box-shadow: none;
+      border-color: rgba(255,255,255,0.10);
+    }
+
+    .push-screen .tile.lavender { background: rgba(214,215,231,0.62); }
+    .push-screen .tile.sage { background: rgba(214,225,224,0.58); }
+
+    .push-screen .lock-meta,
+    .push-screen .lock-time,
+    .push-screen .lock-date,
+    .push-screen .helper-note {
+      color: rgba(255,255,255,0.96);
+    }
+
+    .push-screen .lock-card { margin-top: 10px; }
+    .push-screen .notif-btn.primary { background: #000000; color: #fff; }
+
+    .lock-meta {
+      text-align: center;
+      padding: 34px 0 6px;
+      color: var(--muted);
+    }
+
+    .lock-time {
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin-top: 8px;
+    }
+
+    .lock-date { font-size: 14px; margin-top: 6px; }
+
+    .lock-card {
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .notif-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .notif-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+    .notif-btn {
+      flex: 1;
+      height: 42px;
+      font-size: 13px;
+    }
+
+    .notif-btn.secondary { background: rgba(255,255,255,0.85); color: var(--text); border: 1px solid var(--line); }
+
+    .helper-note {
+      margin-top: auto;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pay-screen .content { gap: 8px; }
+    .pay-screen .payment-card,
+    .pay-screen .white-card,
+    .pay-screen .summary-card,
+    .pay-screen .cta-card { padding: 12px; }
+
+    .payment-card {
+      display: grid;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .amount-box {
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff7e7;
+    }
+
+    .amount-box span {
+      display: block;
+      font-size: 11px;
+      color: rgba(22,22,22,0.72);
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .amount-box strong {
+      display: block;
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      color: var(--text);
+    }
+
+    .summary-card { background: #fff; }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .summary-value {
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .pay-screen .btn-dark {
+      background: #000000;
+      color: #fff;
+      height: 40px;
+      font-size: 13px;
+      line-height: 1.15;
+    }
+
+    .pay-screen .btn-secondary {
+      height: 40px;
+      font-size: 13px;
+      line-height: 1.15;
+      white-space: normal;
+      padding: 0 10px;
+    }
+
+    @media (max-width: 980px) {
+      .prototype-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 14px; }
+      .panel, .phone-stage { padding: 16px; }
+      .phone { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="prototype-shell">
+      <div class="panel">
+        <h2>Prototype map</h2>
+        <p>Click a step on the left or move through the flow inside the phone.</p>
+
+        <ul class="step-list" id="stepList">
+          <li><button class="step-item active" data-state="home"><strong>Screen 1 — Home dashboard</strong><span>Overview of what matters.</span></button></li>
+          <li><button class="step-item" data-state="status"><strong>Screen 2 — Today’s status</strong><span>Clear status in seconds.</span></button></li>
+          <li><button class="step-item" data-state="spend"><strong>Screen 3 — Spending decision</strong><span>One purchase, one answer.</span></button></li>
+          <li><button class="step-item" data-state="warning"><strong>Screen 4 — Early warning</strong><span>Simple signal and next step.</span></button></li>
+          <li><button class="step-item" data-state="push"><strong>Screen 5 — Push notification</strong><span>Helpful tip outside the app.</span></button></li>
+          <li><button class="step-item" data-state="pay"><strong>Screen 6 — Pay now</strong><span>Concrete action in one tap.</span></button></li>
+        </ul>
+
+        <div class="panel-actions">
+          <button class="panel-btn primary" data-state="home">Start from home</button>
+          <button class="panel-btn" data-state="push">Open push</button>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone">
+          <div id="app"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const app = document.getElementById('app');
+    const stepButtons = [...document.querySelectorAll('.step-item')];
+    const quickButtons = [...document.querySelectorAll('.panel-btn[data-state]')];
+    let currentState = 'home';
+
+    function renderBrand(icon = '?', backTarget = null) {
+      const right = backTarget
+        ? `<button class="icon-btn" data-nav="${backTarget}" aria-label="Back">←</button>`
+        : `<div class="icon-btn">${icon}</div>`;
+
+      return `
+        <div class="appbar">
+          <div class="brand">
+            <span class="santander-mark" aria-hidden="true"></span>
+            <div class="brand-meta"><span>Santander</span></div>
+          </div>
+          ${right}
+        </div>
+      `;
+    }
+
+    function renderBottomNav(active, labels = ['Home', 'FLOW', 'Card', 'Profile'], targets = ['home', 'status', 'pay', 'home']) {
+      return `
+        <div class="bottom-nav">
+          ${labels.map((label, i) => `
+            <div class="nav-item ${active === i ? 'active' : ''}">
+              <button class="nav-link" data-nav="${targets[i]}">
+                <div class="dot"></div>${label}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function screenShell(content, options = {}) {
+      return `
+        <div class="screen ${options.screenClass || ''}">
+          <div class="statusbar"><span>9:41</span><span>5G 88%</span></div>
+          ${options.hideBrand ? '' : renderBrand(options.icon, options.backTarget)}
+          ${content}
+          ${options.hideNav ? '' : renderBottomNav(options.activeNav || 0, options.navLabels, options.navTargets)}
+        </div>
+      `;
+    }
+
+    function homeScreen() {
+      return screenShell(`
+        <div class="content">
+          <div class="headline-card">
+            <div class="section-kicker">Good morning, Anna 👋</div>
+            <h3>FLOW insight</h3>
+            <p>A simple daily view that turns card data into a clear next step.</p>
+          </div>
+
+          <div class="flow-card">
+            <div class="flow-top">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:58px; height:58px; border-radius:50%; border:6px solid #22a867; border-top-color:#bfe9d1; border-right-color:#bfe9d1;"></div>
+                <div>
+                  <h4>You still have</h4>
+                  <div class="flow-value">PLN 420</div>
+                  <div style="font-size:12px; color:var(--text); font-weight:600; margin-top:4px;">of safe FLOW<br>until month-end.</div>
+                </div>
+              </div>
+              <div class="tile-arrow" style="position:static; transform:none; font-size:24px; color:#8b9198;">›</div>
+            </div>
+          </div>
+
+          <div class="headline-card" style="padding: 4px 2px 0; background: transparent; border: 0; box-shadow: none;">
+            <h3 style="font-size:15px; margin:0; font-weight:650;">What’s worth doing now?</h3>
+          </div>
+
+          <div class="dashboard-grid">
+            <button class="tile" data-nav="spend">
+              <div class="tile-icon mint">↑</div>
+              <div class="tile-copy">
+                <h4>This purchase still fits within your FLOW.</h4>
+                <p>Starbucks · PLN 24.90</p>
+              </div>
+              <div class="tile-arrow">›</div>
+            </button>
+            <button class="tile" data-nav="warning">
+              <div class="tile-icon yellow">↗</div>
+              <div class="tile-copy">
+                <h4>At this pace, the end of the month may become tight.</h4>
+                <p>Spending is higher than usual this week.</p>
+              </div>
+              <div class="tile-arrow">›</div>
+            </button>
+            <button class="tile" data-nav="push">
+              <div class="tile-icon cyan">□</div>
+              <div class="tile-copy">
+                <h4>Your payment is due in 3 days.</h4>
+                <p>Check what is worth doing today.</p>
+              </div>
+              <div class="tile-arrow">›</div>
+            </button>
+          </div>
+        </div>
+      `, { icon: '⌂', activeNav: 0, navLabels: ['Home', 'Payments', 'Products', 'More'], navTargets: ['home', 'status', 'pay', 'home'] });
+    }
+
+    function statusScreen() {
+      return screenShell(`
+        <div class="content">
+          <div class="headline-card">
+            <div class="section-kicker">Credit card</div>
+            <h3>How much FLOW do you still have left this month?</h3>
+            <p>FLOW checks whether you can still afford further spending without pressure before your due date.</p>
+          </div>
+
+          <div class="flow-card">
+            <div class="flow-top">
+              <div>
+                <h4>Safe room</h4>
+                <div class="flow-value">PLN 420</div>
+              </div>
+              <div class="pill ok">Safe situation</div>
+            </div>
+            <div class="meter"><span style="width:46%"></span></div>
+            <div class="meter-labels"><span>comfortable</span><span>careful</span><span>risk</span></div>
+            <div class="message ok">You still have PLN 420 of safe room left this month.</div>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-card">
+              <span>Limit usage</span>
+              <strong>58%</strong>
+            </div>
+            <div class="mini-card">
+              <span>Until due date</span>
+              <strong>12 days</strong>
+            </div>
+          </div>
+
+          <div class="white-card">
+            <div class="row"><span class="label">Available limit</span><span class="value">PLN 1,680</span></div>
+            <div class="row"><span class="label">Minimum payment</span><span class="value">PLN 280</span></div>
+            <div class="row"><span class="label">Next due date</span><span class="value">3 May</span></div>
+          </div>
+
+          <div class="cta-card">
+            <h5>Move to the next decision</h5>
+            <p>Check whether a purchase still fits your FLOW.</p>
+            <button class="btn" data-nav="spend">Continue</button>
+          </div>
+        </div>
+      `, { icon: '?', activeNav: 1 });
+    }
+
+    function spendScreen() {
+      return screenShell(`
+        <div class="content">
+          <div class="headline-card">
+            <div class="section-kicker">Spending check</div>
+            <h3>Does this purchase fit within your FLOW?</h3>
+            <p>The customer enters an amount or sees an assessment after a card transaction is recorded.</p>
+          </div>
+
+          <div class="flow-card">
+            <div class="flow-top">
+              <div>
+                <h4>Planned expense</h4>
+                <div class="flow-value">PLN 129</div>
+              </div>
+              <div class="pill ok">You can</div>
+            </div>
+            <div class="message ok">This expense fits within your FLOW.</div>
+          </div>
+
+          <div class="white-card">
+            <div class="row"><span class="label">After the purchase, you will still have</span><span class="value">PLN 291 room left</span></div>
+            <div class="row"><span class="label">This month’s status</span><span class="value">Still stable</span></div>
+            <div class="row"><span class="label">What this means</span><span class="value">No pressure before repayment</span></div>
+          </div>
+
+          <div class="cta-card">
+            <h5>FLOW checks whether you can still afford it.</h5>
+            <p>You do not need to analyze your history and limit. You get a simple answer for right now.</p>
+            <button class="btn" data-nav="warning">Continue</button>
+          </div>
+        </div>
+      `, { icon: '×', activeNav: 1, backTarget: 'status' });
+    }
+
+    function warningScreen() {
+      return screenShell(`
+        <div class="content">
+          <div class="headline-card">
+            <div class="section-kicker">Risk signal</div>
+            <h3>At this pace, the end of the month may feel tight.</h3>
+            <p>Your spending pace is higher than usual. FLOW shows this early, before the customer starts feeling repayment pressure.</p>
+          </div>
+
+          <div class="flow-card">
+            <div class="flow-top">
+              <div>
+                <h4>Safety level</h4>
+                <div class="flow-value" style="color:#111;">Lower</div>
+              </div>
+              <div class="pill warn">Attention</div>
+            </div>
+            <div class="meter"><span style="width:78%"></span></div>
+            <div class="meter-labels"><span>comfortable</span><span>careful</span><span>risk</span></div>
+            <div class="message warn">You have spent faster than usual. Further larger purchases may make repayment harder to manage calmly.</div>
+          </div>
+
+          <div class="white-card">
+            <div class="row"><span class="label">Limit usage</span><span class="value">81%</span></div>
+            <div class="row"><span class="label">Days until due date</span><span class="value">8 days</span></div>
+            <div class="row"><span class="label">Change vs usual</span><span class="value">27% faster</span></div>
+          </div>
+
+          <div class="cta-card">
+            <h5>The simplest next step</h5>
+            <p>Limit further card spending or check how much is worth repaying early.</p>
+            <button class="btn-secondary" data-nav="pay">Check options</button>
+          </div>
+        </div>
+      `, { screenClass: 'warning-screen', icon: '!', activeNav: 1, backTarget: 'spend' });
+    }
+
+    function pushScreen() {
+      return `
+        <div class="screen notification-screen push-screen">
+          <div class="lock-meta">
+            <div class="lock-time">9:41</div>
+            <div class="lock-date">Wednesday, 30 April</div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="tile lavender" style="min-height:130px;">
+              <div class="tile-copy">
+                <h4>You still have PLN 420 of FLOW</h4>
+                <p>Check this month’s status.</p>
+              </div>
+              <div class="tile-arrow">›</div>
+            </div>
+            <div class="tile sage" style="min-height:130px;">
+              <div class="tile-copy">
+                <h4>Check your card repayment</h4>
+                <p>A new FLOW tip is waiting.</p>
+              </div>
+              <div class="tile-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="lock-card">
+            <div class="notif-head">
+              <span class="santander-mark" aria-hidden="true"></span>
+              Santander
+            </div>
+            <h3>You still have PLN 420 of FLOW</h3>
+            <p>Check this month’s status.</p>
+            <div class="notif-actions">
+              <button class="notif-btn primary" data-nav="pay">View</button>
+              <button class="notif-btn secondary" data-nav="home">Later</button>
+            </div>
+          </div>
+
+          <div class="helper-note">Swipe up to open</div>
+        </div>
+      `;
+    }
+
+    function payScreen() {
+      return screenShell(`
+        <div class="content">
+          <div class="payment-card">
+            <div class="section-kicker">Payment details</div>
+            <h3>Pay now</h3>
+            <p>At this moment, the best move is an early partial repayment.</p>
+            <div class="amount-box">
+              <span>Recommended amount</span>
+              <strong>PLN 350</strong>
+            </div>
+          </div>
+
+          <div class="white-card">
+            <div class="row"><span class="label">Current balance</span><span class="value">PLN 1,320</span></div>
+            <div class="row"><span class="label">Minimum payment</span><span class="value">PLN 280</span></div>
+            <div class="row"><span class="label">Due date</span><span class="value">in 3 days</span></div>
+            <div class="row"><span class="label">After paying today</span><span class="value">PLN 970</span></div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-top">
+              <div>
+                <div class="section-kicker">Effect after repayment</div>
+                <div class="summary-value">66%</div>
+              </div>
+              <div class="pill ok">More room</div>
+            </div>
+            <p>Paying today will reduce your limit usage and improve your safety margin before the due date.</p>
+          </div>
+
+          <div class="cta-card">
+            <button class="btn-dark" data-nav="home">Pay PLN 350 now</button>
+            <button class="btn-secondary" data-nav="home">Choose a different amount</button>
+          </div>
+        </div>
+      `, { screenClass: 'pay-screen', icon: '←', activeNav: 1, backTarget: 'warning' });
+    }
+
+    const screens = {
+      home: homeScreen,
+      status: statusScreen,
+      spend: spendScreen,
+      warning: warningScreen,
+      push: pushScreen,
+      pay: payScreen
+    };
+
+    function updateActiveStep() {
+      stepButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.state === currentState));
+    }
+
+    function bindControls() {
+      app.querySelectorAll('[data-nav]').forEach((el) => {
+        el.addEventListener('click', () => goTo(el.getAttribute('data-nav')));
+      });
+    }
+
+    function render() {
+      app.innerHTML = screens[currentState]();
+      updateActiveStep();
+      bindControls();
+    }
+
+    function goTo(state) {
+      if (!screens[state]) return;
+      currentState = state;
+      render();
+    }
+
+    stepButtons.forEach((btn) => {
+      btn.addEventListener('click', () => goTo(btn.dataset.state));
+    });
+
+    quickButtons.forEach((btn) => {
+      btn.addEventListener('click', () => goTo(btn.dataset.state));
+    });
+
+    render();
+  </script>
+</body>
+</html>
